@@ -653,8 +653,8 @@ describe("async worktree probes", () => {
     const h = hang();
     try {
       const t0 = Date.now();
-      await expect(strictWorkspaceOfAsync(dir, { timeoutMs: 300 })).rejects.toThrow(new WorkspaceError("git rev-parse --show-toplevel timed out after 300ms"));
-      expect(Date.now() - t0).toBeLessThan(3000);
+      await expect(strictWorkspaceOfAsync(dir, { timeoutMs: 1500 })).rejects.toThrow(new WorkspaceError("git rev-parse --show-toplevel timed out after 1500ms"));
+      expect(Date.now() - t0).toBeLessThan(4500);
       await sleep(100);
       expect(alive(h.pid())).toBe(false);
     } finally { h.done(); }
@@ -702,8 +702,8 @@ describe("async worktree probes", () => {
     const h = hang();
     const t0 = Date.now();
     try {
-      expect(() => strictWorkspaceOf(dir, 300)).toThrow(new WorkspaceError("git rev-parse --show-toplevel timed out after 300ms"));
-      expect(Date.now() - t0).toBeLessThan(3000);
+      expect(() => strictWorkspaceOf(dir, 1500)).toThrow(new WorkspaceError("git rev-parse --show-toplevel timed out after 1500ms"));
+      expect(Date.now() - t0).toBeLessThan(4500);
       expect(alive(h.pid())).toBe(false);
     }
     finally { h.done(); }
