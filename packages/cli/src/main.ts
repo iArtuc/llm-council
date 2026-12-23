@@ -1,3 +1,4 @@
+import { HELP, wantsHelp } from "./help.js";
 import { existsSync, readFileSync } from "node:fs";
 import {
   ALL_MEMBERS, buildRoster, DEFAULTS, doctor, Effort,
@@ -259,6 +260,7 @@ async function workspaceCommand(argv: string[], deps: RunDeps): Promise<number> 
 }
 
 export async function main(rawArgs: string[], deps: RunDeps = realDeps, isTTY: boolean | undefined = process.stdin.isTTY): Promise<number | void> {
+  if (wantsHelp(rawArgs)) { deps.out(HELP); return 0; }
   const { shouldRunInteractive } = await import("./interactive/entry.js");
   if (shouldRunInteractive(rawArgs, isTTY)) {
     const refused = await policyRefusal(deps, "Interactive mode");

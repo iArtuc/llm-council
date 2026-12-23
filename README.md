@@ -45,6 +45,7 @@ pnpm install
 
 pnpm council doctor                                  # which models are ready?
 pnpm council "SQLite or Postgres for a small app?"   # ask the council
+pnpm council --help                                  # see what else it can do
 ```
 
 Models that aren't installed are skipped.

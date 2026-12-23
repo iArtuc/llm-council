@@ -37,7 +37,7 @@ packages/engine/   # pure orchestrator; the brain. No process spawning in core.
   src/recheck.ts     # finding recheck: selectFindings, evidence builder + cap, prompt, schema, reply validation (pure)
   src/review-eval.ts # parseReviewSuite, scoreFindings, runReviewEval (`council eval --suite review`; pure)
   src/adapters/      # one file per CLI; spawn.ts spawns; store.ts, profile-store.ts, schema-file.ts are the only fs I/O
-packages/cli/      # `council` command (src/index.ts, args.ts; src/run.ts is the run/log path with injectable `RunDeps`, returns exit codes; git-diff.ts captures `--diff` input; file-capture.ts is the `--file` capture, fs only); `log`/`follow`/`profile`/`eval`/`mcp` subcommands; profile-args.ts is the profile↔argv glue
+packages/cli/      # `council` command (src/index.ts, args.ts, help.ts; src/run.ts is the run/log path with injectable `RunDeps`, returns exit codes; git-diff.ts captures `--diff` input; file-capture.ts is the `--file` capture, fs only); `log`/`follow`/`profile`/`eval`/`mcp` subcommands; profile-args.ts is the profile↔argv glue
   src/interactive/  # TUI shell (Ink React): session.ts (pure, injected), app.tsx (React entry)
 packages/web/      # Fastify app factory (src/app.ts) + entry (src/server.ts) + public/ frontend
 evals/questions.json # bundled eval question set (`council eval`)
