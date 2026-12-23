@@ -1,0 +1,16 @@
+diff --git a/src/tokens.ts b/src/tokens.ts
+--- a/src/tokens.ts
++++ b/src/tokens.ts
+@@ -6,8 +6,12 @@
+ export interface Token {
+   value: string;
+   expiresAt: number;
+ }
+ 
++export function isExpired(token: Token, now: number): boolean {
++  return token.expiresAt > now;
++}
++
+ export function bearer(token: Token): string {
+   return "Bearer " + token.value;
+ }

@@ -1,0 +1,13 @@
+{
+  "name": "@council/web",
+  "version": "0.1.0",
+  "type": "module",
+  "dependencies": {
+    "@council/engine": "workspace:*",
+    "fastify": "^5.12.10"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/server.ts"
+  }
+}

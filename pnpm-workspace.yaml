@@ -1,0 +1,7 @@
+packages:
+  - "packages/*"
+# pnpm 11+ build-script approval (allowBuilds); onlyBuiltDependencies kept for pnpm 9/10.
+allowBuilds:
+  esbuild: true
+onlyBuiltDependencies:
+  - esbuild

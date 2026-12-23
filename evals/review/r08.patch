@@ -1,0 +1,30 @@
+diff --git a/src/rates.ts b/src/rates.ts
+--- a/src/rates.ts
++++ b/src/rates.ts
+@@ -20,8 +20,8 @@
+ const DISCOUNTS: Record<string, number> = { SPRING: 0.1, VIP: 0.25 };
+ 
+ export function discountFor(code: string): number {
+-  return DISCOUNTS[code] ?? 0;
++  return (DISCOUNTS[code] ?? 0) * 100;
+ }
+ 
+ export function hasDiscount(code: string): boolean {
+   return code in DISCOUNTS;
+diff --git a/src/invoice.ts b/src/invoice.ts
+--- a/src/invoice.ts
++++ b/src/invoice.ts
+@@ -31,9 +31,13 @@
+ import { discountFor } from "./rates";
+ 
+ export function lineTotal(unit: number, qty: number): number {
+   return unit * qty;
+ }
+ 
++export function netTotal(subtotal: number, code: string): number {
++  return subtotal * (1 - discountFor(code));
++}
++
+ export function format(total: number): string {
+   return total.toFixed(2);
+ }

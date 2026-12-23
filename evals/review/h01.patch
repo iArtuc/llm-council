@@ -1,0 +1,202 @@
+diff --git a/packages/web/src/app.ts b/packages/web/src/app.ts
+--- a/packages/web/src/app.ts
++++ b/packages/web/src/app.ts
+@@ -120,113 +139,123 @@ export function buildApp(opts: { policyHome?: string } = {}) {
+       }
+     }
+ 
+     // Require at least 2 members.
+     if (dedupedMembers.length < 2) {
+       return reply.code(400).send({ error: "select at least 2 members" });
+     }
+ 
+     const cappedMembers = dedupedMembers.slice(0, ALL_MEMBERS.length);
+ 
+     if (body.chairman !== undefined && body.chairman !== "voted" && !ALL_MEMBERS.includes(body.chairman as string)) {
+       return reply.code(400).send({ error: `unknown chairman: ${JSON.stringify(body.chairman)}` });
+     }
+ 
+-    if (atCapacity()) return reply.code(429).send({ error: "too many active runs, try again shortly" });
+-    preflighting++;
++    const token = registry.reserve();
++    if (!token) return reply.code(429).send({ error: "too many active runs, try again shortly" });
+     let pre;
+-    try { pre = await doctor(cappedMembers); } finally { preflighting--; }
++    try {
++      pre = await doctorFn(cappedMembers);
++    } catch (err) {
++      registry.release(token);
++      console.error("[council] preflight failed:", err);
++      return reply.code(500).send({ error: "Could not start the council." });
++    }
+     const usable = pre.filter((r) => r.ok).map((r) => r.memberId);
+-    if (usable.length < 2) return reply.code(400).send({ error: "need >=2 working CLIs", doctor: pre });
+-
+-    const { runId, entry } = createRun();
+-    const councilRunId = makeRunId();
+-    const events = runCouncil({
+-      question,
+-      mode: mode as any,
+-      artifact,
+-      members: buildRoster(usable, effort),
+-      rounds,
+-      chairman: body.chairman === "voted" ? { mode: "voted" } : { mode: "fixed", id: body.chairman ?? "claude" },
+-      timeoutMs,
+-      runId: councilRunId,
+-      // pass external signal so Cancel actually aborts member CLIs
+-      signal: entry.abort.signal,
+-    });
+-
+-    // drive the engine in the background, publishing events
++    if (usable.length < 2) {
++      registry.release(token);
++      return reply.code(400).send({ error: "need >=2 working CLIs", doctor: pre });
++    }
++
++    const run = registry.create(token);
++    const councilRunId = makeRunId(); // the saved record's id, separate from the web run id
++
++    // Drive the engine in the background. Every event is forwarded except the engine `done`,
++    // which is held and replaced by the single web `done` committed at the end.
+     (async () => {
++      let engineDone: Extract<CouncilEvent, { type: "done" }> | undefined;
+       try {
++        const events = runCouncilFn({
++          question,
++          mode: mode as any,
++          artifact,
++          members: buildRosterFn(usable, effort),
++          rounds,
++          chairman: body.chairman === "voted" ? { mode: "voted" } : { mode: "fixed", id: body.chairman ?? "claude" },
++          timeoutMs,
++          runId: councilRunId,
++          // pass external signal so Cancel actually aborts member CLIs
++          signal: run.abort.signal,
++        });
+         for await (const e of events) {
+-          publish(runId, e);
+-          if (e.type === "done" && process.env.COUNCIL_WEB_SAVE) {
+-            try {
+-              await saveRun(buildRunRecord(e.transcript, {
+-                timestamp: new Date().toISOString(), mode: mode as any, effort,
+-                members: usable, artifact,
+-              }));
+-            } catch (err) {
+-              // Saving must never break the stream, but surface the failure for operators.
+-              console.error("[council] failed to save run:", err);
+-            }
+-          }
++          if (e.type === "done") engineDone = e;
++          else registry.append(run, e);
+         }
+       } catch (err) {
+-        // Surface engine-level errors without faking a member panel.
+-        publish(runId, { type: "member_error", stage: "chairman", memberId: "engine", kind: "exit", message: String(err) });
+-        // Ensure SSE clients always receive a terminal done event.
+-        publish(runId, {
+-          type: "done",
+-          transcript: {
+-            runId: councilRunId,
+-            question,
+-            answers: {},
+-            states: {},
+-            leaderboard: [],
+-            debateRounds: [],
+-            chairmanId: null,
+-            verdict: null,
+-            errors: [],
+-            error: String(err),
+-          },
+-        });
++        console.error("[council] engine failed:", err);
++      }
++
++      const outcome = engineDone?.transcript.outcome;
++      const done: Record<string, unknown> =
++        run.reason ? { status: "cancelled", reason: run.reason }
++        : engineDone ? (outcome === "cancelled" ? { status: "cancelled", reason: "engine" } : { status: "completed" })
++        : { status: "failed" };
++      done.transcript = engineDone?.transcript ?? (done.status === "failed" ? {
++        runId: councilRunId, question, answers: {}, states: {}, leaderboard: [], debateRounds: [],
++        chairmanId: null, verdict: null, errors: [], outcome: "failed", error: "The council engine stopped unexpectedly.",
++      } : undefined);
++      // Captured once, at commit: only a real completion is saved.
++      const save = done.status === "completed" && !run.reason && !run.abort.signal.aborted && !!process.env.COUNCIL_WEB_SAVE;
++      registry.commit(run, { type: "done", ...done });
++      if (save) {
++        try {
++          await saveRunFn(buildRunRecord(engineDone!.transcript, {
++            timestamp: new Date().toISOString(), mode: mode as any, effort,
++            members: usable, artifact,
++          }));
++        } catch (err) {
++          // Saving must never break the stream, but surface the failure for operators.
++          console.error("[council] failed to save run:", err);
++        }
+       }
+     })();
+ 
+-    return { runId };
++    return { runId: run.id };
+   });
+ 
+-  app.post("/cancel/:runId", async (req) => {
++  app.post("/cancel/:runId", async (req, reply) => {
+     const { runId } = req.params as { runId: string };
+-    getRun(runId)?.abort.abort();
+-    return { ok: true };
++    const res = registry.cancel(runId, "user");
++    if (!res) return reply.code(404).send({ error: "unknown run" });
++    return reply.code(res.status === "done" ? 200 : 202).send({ ok: true, ...res });
+   });
+ 
+   app.get("/events/:runId", (req, reply) => {
+     const { runId } = req.params as { runId: string };
+-    const entry = getRun(runId);
+-    if (!entry) return reply.code(404).send({ error: "unknown run" });
++    const run = registry.get(runId);
++    if (!run) return reply.code(404).send({ error: "unknown run" });
+ 
+-    reply.raw.writeHead(200, {
+-      "Content-Type": "text/event-stream",
+-      "Cache-Control": "no-cache",
+-      Connection: "keep-alive",
+-    });
++    const header = req.headers["last-event-id"];
++    if (header !== undefined && !/^(0|[1-9]\d*)$/.test(String(header))) return reply.code(400).send({ error: "invalid Last-Event-ID" });
++    const cursor = header === undefined ? 0 : Number(header);
++    if (cursor > run.buffer.length) return reply.code(409).send({ error: "Last-Event-ID is ahead of the run" });
++    if (cursor === run.doneId) return reply.code(204).send();
+ 
+-    const send = (id: number, event: unknown) => {
+-      reply.raw.write(`id: ${id}\ndata: ${JSON.stringify(event)}\n\n`);
++    reply.hijack();
++    const res = reply.raw;
++    res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
++    res.write("retry: 1000\n\n");
++    let sub: ReturnType<typeof registry.subscribe> | undefined;
++    const sink = (id: number, event: unknown) => {
++      const ok = res.write(`id: ${id}\ndata: ${JSON.stringify(event)}\n\n`);
++      if (id === run.doneId) { res.end(); return true; }
++      if (!ok) res.once("drain", () => sub?.resume());
++      return ok;
+     };
+-
+-    // Fix 2: SSE reconnect — skip events the client already received via Last-Event-ID
+-    const lastEventIdHeader = (req as unknown as { headers: Record<string, string> }).headers["last-event-id"];
+-    const lastEventId = Number(lastEventIdHeader);
+-    const resumeFrom = Number.isFinite(lastEventId) ? lastEventId : 0;
+-
+-    for (const { id, event } of entry.buffer) {
+-      if (id > resumeFrom) send(id, event);
+-    }
+-
+-    req.raw.on("close", subscribe(runId, send));
++    const beat = setInterval(() => res.write(": heartbeat\n\n"), opts.heartbeatMs ?? 15_000);
++    beat.unref();
++    res.on("close", () => { clearInterval(beat); sub?.(); });
++    sub = registry.subscribe(run, cursor, sink);
+   });
+ 
+   return app;
+ }

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 200" width="1000" height="200" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<title id="t">How it works in four steps</title>
+<desc id="d">1 Answer: every model answers on its own. 2 Rank: they score each other with names hidden. 3 Debate: only if they disagree or when you ask for it. 4 Decide: a chair writes one answer and keeps the dissent.</desc>
+<rect width="1000" height="200" rx="18" fill="#0a0a1a"/>
+<rect x="24" y="24" width="223" height="152" rx="14" fill="#12122a" stroke="#2a2f4c" stroke-width="1.5"/>
+<circle cx="60" cy="60" r="17" fill="none" stroke="#4a9eff" stroke-width="2"/>
+<text x="60" y="66" font-size="16" fill="#f0f0f5" font-weight="700" text-anchor="middle">1</text>
+<text x="88" y="67" font-size="21" fill="#f0f0f5" font-weight="700" text-anchor="start">Answer</text>
+<text x="44" y="118" font-size="16" fill="#a3a3ba" font-weight="400" text-anchor="start">Every model answers</text>
+<text x="44" y="142" font-size="16" fill="#a3a3ba" font-weight="400" text-anchor="start">on its own.</text>
+<path d="M250 100 h13 m-5 -5 l5 5 l-5 5" fill="none" stroke="#a3a3ba" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="267" y="24" width="223" height="152" rx="14" fill="#12122a" stroke="#2a2f4c" stroke-width="1.5"/>
+<circle cx="303" cy="60" r="17" fill="none" stroke="#4a9eff" stroke-width="2"/>
+<text x="303" y="66" font-size="16" fill="#f0f0f5" font-weight="700" text-anchor="middle">2</text>
+<text x="331" y="67" font-size="21" fill="#f0f0f5" font-weight="700" text-anchor="start">Rank</text>
+<text x="287" y="118" font-size="16" fill="#a3a3ba" font-weight="400" text-anchor="start">They score each other,</text>
+<text x="287" y="142" font-size="16" fill="#a3a3ba" font-weight="400" text-anchor="start">with names hidden.</text>
+<path d="M493 100 h13 m-5 -5 l5 5 l-5 5" fill="none" stroke="#a3a3ba" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="510" y="24" width="223" height="152" rx="14" fill="#12122a" stroke="#2a2f4c" stroke-width="1.5"/>
+<circle cx="546" cy="60" r="17" fill="none" stroke="#4a9eff" stroke-width="2"/>
+<text x="546" y="66" font-size="16" fill="#f0f0f5" font-weight="700" text-anchor="middle">3</text>
+<text x="574" y="67" font-size="21" fill="#f0f0f5" font-weight="700" text-anchor="start">Debate</text>
+<text x="530" y="118" font-size="16" fill="#a3a3ba" font-weight="400" text-anchor="start">Only if they disagree,</text>
+<text x="530" y="142" font-size="16" fill="#a3a3ba" font-weight="400" text-anchor="start">or when you ask for it.</text>
+<path d="M736 100 h13 m-5 -5 l5 5 l-5 5" fill="none" stroke="#a3a3ba" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="753" y="24" width="223" height="152" rx="14" fill="#0f2418" stroke="#4ade80" stroke-width="1.5"/>
+<circle cx="789" cy="60" r="17" fill="none" stroke="#4ade80" stroke-width="2"/>
+<text x="789" y="66" font-size="16" fill="#f0f0f5" font-weight="700" text-anchor="middle">4</text>
+<text x="817" y="67" font-size="21" fill="#f0f0f5" font-weight="700" text-anchor="start">Decide</text>
+<text x="773" y="118" font-size="16" fill="#a3a3ba" font-weight="400" text-anchor="start">A chair writes one answer</text>
+<text x="773" y="142" font-size="16" fill="#a3a3ba" font-weight="400" text-anchor="start">and keeps the dissent.</text>
+</svg>

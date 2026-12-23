@@ -1,0 +1,104 @@
+diff --git a/packages/engine/src/modes.ts b/packages/engine/src/modes.ts
+--- a/packages/engine/src/modes.ts
++++ b/packages/engine/src/modes.ts
+@@ -70,85 +70,90 @@ const SECTION_INSTRUCTION = [
+   ``,
+   `## Dissent`,
+   `<the single strongest minority view worth preserving — or "None.">`,
+ ].join("\n");
+ 
+ const FINDINGS_BODY = [
+   `Each finding has: "path", "line", optional "endLine", "side" ("new" or "old"), "severity" ("blocker" | "major" | "minor" | "nit"), "title", "evidence", "impact", and optional "fix".`,
+   `"path" is the path from the diff's "+++ b/" line (the "--- a/" line for a deleted file), exactly as written there, without the a/ or b/ prefix.`,
+   `"line" is the new-file line number (side "new") or the old-file line number (side "old"), counted from the hunk headers.`,
+   `"evidence" is a verbatim fragment of that diff line, without its +/-/space prefix.`,
+   `Cite only lines that appear in the diff. If there are no findings, output {"findings": []}.`,
+ ].join("\n");
+ 
+ const FINDINGS_INSTRUCTION = `\n\nAfter the ## Dissent section, output ONE \`\`\`json block of the form {"findings": [...]}.\n${FINDINGS_BODY}`;
+ 
+ /** One independent reviewer's prompt: the mode's answer prompt, a prose verdict, then the findings block. */
+ export function soloDiffPrompt(mode: "review" | "critique", question: string, artifact: string): string {
+   return `${MODES[mode].answer(question, artifact)}\n\nWrite your review as prose, ending with a clear verdict on the patch.\n\nAfter your review, output ONE \`\`\`json block of the form {"findings": [...]}.\n${FINDINGS_BODY}`;
+ }
+ 
+ /** The review eval's solo arm prompt. */
+ export function reviewSoloPrompt(question: string, artifact: string): string {
+   return soloDiffPrompt("review", question, artifact);
+ }
+ 
++const FALLBACK_NOTE = "\n\nNOTE: No valid peer ballots were available. Weigh each response on its merits. The responses are listed in roster order, not ranked.";
+ const QUICK_NOTE = "\n\nNOTE: no peer ranking (quick pass); the responses are listed in roster order, not ranked.";
+ 
+ function chairmanWith(
+   framing: string,
+   question: string,
+   view: AnonCouncilView,
+   artifact?: string,
+   artifactKind?: "git-diff",
+   quick?: boolean,
++  noBallots?: boolean,
+ ): string {
++  const fallback = !quick && !!noBallots;
++  const unranked = quick || fallback;
++  const sections = fallback ? SECTION_INSTRUCTION.replace("grounded in the peer critiques above", "grounded in the responses themselves") : SECTION_INSTRUCTION;
+   const ranked = view.answers
+     .map((a, i) => `#${i + 1} (Response ${a.label}):\n${clip(a.text, ANSWER_CLIP_CHARS)}`)
+     .join("\n\n");
+   const q = question ? `\n\nSTEERING:\n${question}` : "";
+   const neutrality = `\nWeigh the strength of the arguments themselves, not which source produced them. Do not refer to the responses by their labels (e.g. "Response A"); synthesize their content directly.`;
+-  return `${framing}${neutrality}${artifactBlock(artifact)}${q}\n\nCOUNCIL RESPONSES (${quick ? "roster order, unranked" : "best-first"}):\n${ranked}${dissentBlock(view)}${SECTION_INSTRUCTION}${artifactKind === "git-diff" ? FINDINGS_INSTRUCTION : ""}${quick ? QUICK_NOTE : ""}`;
++  return `${framing}${neutrality}${artifactBlock(artifact)}${q}\n\nCOUNCIL RESPONSES (${unranked ? "roster order, unranked" : "best-first"}):\n${ranked}${dissentBlock(view)}${sections}${artifactKind === "git-diff" ? FINDINGS_INSTRUCTION : ""}${quick ? QUICK_NOTE : fallback ? FALLBACK_NOTE : ""}`;
+ }
+ 
+ export const MODES: Record<CouncilMode, ModePrompts> = {
+   ask: {
+     answer: (q, artifact) => answerPrompt(q) + artifactBlock(artifact),
+     rank: (q, view) => rankPrompt(q, view),
+-    chairman: (q, view, artifact, _kind, quick) =>
+-      (quick ? chairmanPrompt(q, view).replace("(listed best-first by peer ranking)", "(listed in roster order; there was no peer ranking)") : chairmanPrompt(q, view)) +
+-      artifactBlock(artifact) + (quick ? QUICK_NOTE : ""),
++    chairman: (q, view, artifact, _kind, quick, noBallots) =>
++      (quick || noBallots ? chairmanPrompt(q, view).replace("(listed best-first by peer ranking)", "(listed in roster order; there was no peer ranking)") : chairmanPrompt(q, view)) +
++      artifactBlock(artifact) + (quick ? QUICK_NOTE : noBallots ? FALLBACK_NOTE : ""),
+   },
+   critique: {
+     answer: (q, artifact) =>
+       answerWith(
+         "You are a rigorous reviewer. Adversarially critique the following artifact: surface hidden assumptions, failure modes, gaps, and the most serious real risks. Be specific and concrete.",
+         q,
+         artifact,
+       ),
+     rank: (q, view, artifact) => rankWith("Rank the critiques best-first: the best one finds the most real, serious problems (not nitpicks).", q, view, artifact),
+-    chairman: (q, view, artifact, kind, quick) =>
+-      chairmanWith("You are the chairman. Synthesize ONE consolidated critique of the artifact from the council's critiques below — the real, serious issues, deduplicated and prioritized.", q, view, artifact, kind, quick),
++    chairman: (q, view, artifact, kind, quick, noBallots) =>
++      chairmanWith("You are the chairman. Synthesize ONE consolidated critique of the artifact from the council's critiques below — the real, serious issues, deduplicated and prioritized.", q, view, artifact, kind, quick, noBallots),
+   },
+   review: {
+     answer: (q, artifact) =>
+       answerWith(
+         "You are a thoughtful reviewer. Review the following artifact: its strengths, its weaknesses, and concrete, actionable improvements.",
+         q,
+         artifact,
+       ),
+     rank: (q, view, artifact) => rankWith("Rank the reviews best-first: the best one is the most useful, balanced, and actionable.", q, view, artifact),
+-    chairman: (q, view, artifact, kind, quick) =>
+-      chairmanWith("You are the chairman. Synthesize ONE balanced review of the artifact: strengths, key weaknesses, and the highest-value improvements, drawing on the council's reviews below.", q, view, artifact, kind, quick),
++    chairman: (q, view, artifact, kind, quick, noBallots) =>
++      chairmanWith("You are the chairman. Synthesize ONE balanced review of the artifact: strengths, key weaknesses, and the highest-value improvements, drawing on the council's reviews below.", q, view, artifact, kind, quick, noBallots),
+   },
+   decide: {
+     answer: (q, artifact) =>
+       answerWith(
+         "You are a decisive advisor. Take a clear, reasoned position on the question/decision below. Commit to one answer and justify it; do not hedge into 'it depends'.",
+         q,
+         artifact,
+       ),
+     rank: (q, view) => rankWith("Rank the positions best-first: the best one is the most rigorously argued and decisive.", q, view),
+-    chairman: (q, view, artifact, _kind, quick) =>
+-      chairmanWith("You are the chairman. Issue ONE clear recommendation with its rationale, drawing on the council's positions below. Commit to a single answer.", q, view, artifact, undefined, quick),
++    chairman: (q, view, artifact, _kind, quick, noBallots) =>
++      chairmanWith("You are the chairman. Issue ONE clear recommendation with its rationale, drawing on the council's positions below. Commit to a single answer.", q, view, artifact, undefined, quick, noBallots),
+   },
+ };

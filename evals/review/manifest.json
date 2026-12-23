@@ -1,0 +1,805 @@
+{
+  "version": 1,
+  "fixtures": [
+    {
+      "id": "r01",
+      "defects": [
+        {
+          "id": "defect-r01",
+          "description": "Loop bound reads one element past the end of the array",
+          "accept": [
+            "off-by-one",
+            "off by one",
+            "one past",
+            "out of bounds",
+            "out-of-bounds",
+            "<= items.length",
+            "undefined"
+          ],
+          "anchors": [
+            {
+              "path": "src/pager.ts",
+              "side": "new",
+              "line": 15,
+              "tolerance": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r02",
+      "defects": [
+        {
+          "id": "defect-r02",
+          "description": "Result of a lookup that can be missing is dereferenced without a check",
+          "accept": [
+            "undefined",
+            "null",
+            "not found",
+            "may be missing",
+            "no check"
+          ],
+          "anchors": [
+            {
+              "path": "src/users.ts",
+              "side": "new",
+              "line": 14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r03",
+      "defects": [
+        {
+          "id": "defect-r03",
+          "description": "Async write is not awaited before the commit",
+          "accept": [
+            "await",
+            "not awaited",
+            "unawaited",
+            "floating promise",
+            "not waited"
+          ],
+          "anchors": [
+            {
+              "path": "src/store.ts",
+              "side": "new",
+              "line": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r04",
+      "defects": [
+        {
+          "id": "defect-r04",
+          "description": "Query text is built by concatenating caller input",
+          "accept": [
+            "sql injection",
+            "injection",
+            "concatenat",
+            "parameteriz",
+            "parameteris",
+            "string-built"
+          ],
+          "anchors": [
+            {
+              "path": "src/accounts.ts",
+              "side": "new",
+              "line": 17
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r05",
+      "defects": [
+        {
+          "id": "defect-r05",
+          "description": "Comparison is inverted so valid tokens count as expired",
+          "accept": [
+            "inverted",
+            "inversion",
+            "reversed",
+            "backwards",
+            "wrong comparison",
+            "opposite",
+            "wrong direction"
+          ],
+          "anchors": [
+            {
+              "path": "src/tokens.ts",
+              "side": "new",
+              "line": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r06",
+      "defects": [
+        {
+          "id": "defect-r06",
+          "description": "Read or parse error is caught and silently ignored",
+          "accept": [
+            "swallow",
+            "empty catch",
+            "silently",
+            "ignored",
+            "ignores the error",
+            "suppress",
+            "discard"
+          ],
+          "anchors": [
+            {
+              "path": "src/config.ts",
+              "side": "new",
+              "line": 10,
+              "tolerance": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r07",
+      "defects": [
+        {
+          "id": "defect-r07",
+          "description": "Removed call no longer returns the connection to the pool",
+          "accept": [
+            "release",
+            "leak",
+            "cleanup",
+            "clean up",
+            "never returned",
+            "not returned"
+          ],
+          "anchors": [
+            {
+              "path": "src/runner.ts",
+              "side": "old",
+              "line": 20
+            },
+            {
+              "path": "src/runner.ts",
+              "side": "new",
+              "line": 19
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r08",
+      "defects": [
+        {
+          "id": "defect-r08-callee",
+          "description": "Return value changed from a fraction to a percentage without updating the contract",
+          "accept": [
+            "percent",
+            "* 100",
+            "fraction",
+            "scale",
+            "unit",
+            "contract",
+            "range"
+          ],
+          "anchors": [
+            {
+              "path": "src/rates.ts",
+              "side": "new",
+              "line": 23
+            }
+          ]
+        },
+        {
+          "id": "defect-r08-caller",
+          "description": "Caller still treats the discount as a fraction",
+          "accept": [
+            "percent",
+            "fraction",
+            "scale",
+            "negative",
+            "contract",
+            "unit",
+            "100"
+          ],
+          "anchors": [
+            {
+              "path": "src/invoice.ts",
+              "side": "new",
+              "line": 38
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r09",
+      "defects": []
+    },
+    {
+      "id": "r10",
+      "defects": []
+    },
+    {
+      "id": "r11",
+      "defects": []
+    },
+    {
+      "id": "r12",
+      "defects": []
+    },
+    {
+      "id": "h01",
+      "defects": [
+        {
+          "id": "defect-h01-heartbeat",
+          "description": "The heartbeat timer keeps writing after the done frame ended the response, an unhandled write-after-end error",
+          "accept": [
+            "write after end",
+            "write-after-end",
+            "after end",
+            "after `res.end",
+            "after res.end",
+            "ended response",
+            "ended stream",
+            "already ended",
+            "writableended",
+            "after the response",
+            "err_stream",
+            "heartbeat"
+          ],
+          "anchors": [
+            {
+              "path": "packages/web/src/app.ts",
+              "side": "new",
+              "line": 254,
+              "tolerance": 1
+            },
+            {
+              "path": "packages/web/src/app.ts",
+              "side": "new",
+              "line": 250,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "defect-h01-throw-after-done",
+          "description": "A throw after a success-shaped engine done event is still committed as completed and saved",
+          "accept": [
+            "still completed",
+            "as completed",
+            "marked completed",
+            "reported as completed",
+            "status completed",
+            "swallow",
+            "after done",
+            "after the done",
+            "after emitting done",
+            "after yielding",
+            "enginedone"
+          ],
+          "anchors": [
+            {
+              "path": "packages/web/src/app.ts",
+              "side": "new",
+              "line": 194,
+              "tolerance": 2
+            },
+            {
+              "path": "packages/web/src/app.ts",
+              "side": "new",
+              "line": 200,
+              "tolerance": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h02",
+      "defects": [
+        {
+          "id": "defect-h02-spread",
+          "description": "Spreading a whole slice into Math.min/max throws a RangeError on very large hunks",
+          "accept": [
+            "rangeerror",
+            "stack",
+            "call stack",
+            "spread",
+            "too many arguments",
+            "argument limit",
+            "maximum"
+          ],
+          "anchors": [
+            {
+              "path": "packages/engine/src/recheck.ts",
+              "side": "new",
+              "line": 98,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "defect-h02-same-anchor",
+          "description": "The before and after anchors may resolve to the same current line, because only e < s is rejected",
+          "accept": [
+            "same line",
+            "same position",
+            "same anchor",
+            "same index",
+            "e === s",
+            "e == s",
+            "equal",
+            "distinct",
+            "overlap",
+            "coincide",
+            "e <= s"
+          ],
+          "anchors": [
+            {
+              "path": "packages/engine/src/recheck.ts",
+              "side": "new",
+              "line": 221,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "defect-h02-quadratic",
+          "description": "Repeated indexOf, array copying and hunk rescans make matching quadratic on large hunks",
+          "accept": [
+            "quadratic",
+            "o(n",
+            "n²",
+            "n^2",
+            "performance",
+            "slow"
+          ],
+          "anchors": [
+            {
+              "path": "packages/engine/src/recheck.ts",
+              "side": "new",
+              "line": 211,
+              "tolerance": 1
+            },
+            {
+              "path": "packages/engine/src/recheck.ts",
+              "side": "new",
+              "line": 164,
+              "tolerance": 1
+            },
+            {
+              "path": "packages/engine/src/recheck.ts",
+              "side": "new",
+              "line": 165,
+              "tolerance": 1
+            },
+            {
+              "path": "packages/engine/src/recheck.ts",
+              "side": "new",
+              "line": 126,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "defect-h02-key",
+          "description": "The current-region key leaves out the file, so regions in two new files share one evidence block",
+          "accept": [
+            "collid",
+            "collision",
+            "same key",
+            "different new files",
+            "different added files",
+            "across files"
+          ],
+          "anchors": [
+            {
+              "path": "packages/engine/src/recheck.ts",
+              "side": "new",
+              "line": 229,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "defect-h02-saved-anchor",
+          "description": "An anchor line repeated in the saved file can place the finding on the wrong copy",
+          "accept": [
+            "unique",
+            "repeated",
+            "duplicate",
+            "saved file"
+          ],
+          "anchors": [
+            {
+              "path": "packages/engine/src/recheck.ts",
+              "side": "new",
+              "line": 218,
+              "tolerance": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h03",
+      "defects": [
+        {
+          "id": "defect-h03-argv",
+          "description": "Raw argv scan also matches a flag name given as another option's value, dropping the profile's quick",
+          "accept": [
+            "value of",
+            "as a value",
+            "option value",
+            "option's value",
+            "argument value",
+            "another option",
+            "another flag",
+            "argument to",
+            "argument of",
+            "question text",
+            "positional",
+            "false positive",
+            "literal",
+            "free text",
+            "free-text"
+          ],
+          "anchors": [
+            {
+              "path": "packages/cli/src/profile-args.ts",
+              "side": "new",
+              "line": 42
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h04",
+      "defects": [
+        {
+          "id": "defect-h04-proto",
+          "description": "States keyed by file path on a plain object lose a file named __proto__",
+          "accept": [
+            "__proto__",
+            "prototype",
+            "object.create(null)",
+            "null-prototype"
+          ],
+          "anchors": [
+            {
+              "path": "packages/cli/src/git-diff.ts",
+              "side": "new",
+              "line": 284
+            },
+            {
+              "path": "packages/cli/src/git-diff.ts",
+              "side": "new",
+              "line": 288
+            }
+          ]
+        },
+        {
+          "id": "defect-h04-quoted",
+          "description": "Names git quotes even with quotePath off are never matched, so a changed file reads as reverted",
+          "accept": [
+            "quoted",
+            "c-quoted",
+            "quoting",
+            "escaped"
+          ],
+          "anchors": [
+            {
+              "path": "packages/cli/src/git-diff.ts",
+              "side": "new",
+              "line": 286,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "defect-h04-submodule",
+          "description": "A diff.submodule setting changes the output, so a changed submodule reads as reverted",
+          "accept": [
+            "diff.submodule"
+          ],
+          "anchors": [
+            {
+              "path": "packages/cli/src/git-diff.ts",
+              "side": "new",
+              "line": 277,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "defect-h04-devnull-line",
+          "description": "An added line `++ /dev/null` is read as a header, so an existing file reads as removed",
+          "accept": [
+            "/dev/null",
+            "added content line",
+            "content line"
+          ],
+          "anchors": [
+            {
+              "path": "packages/cli/src/git-diff.ts",
+              "side": "new",
+              "line": 293,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "defect-h04-ls-files",
+          "description": "A failed or truncated ls-files is read as nothing untracked",
+          "accept": [
+            "ls-files"
+          ],
+          "anchors": [
+            {
+              "path": "packages/cli/src/git-diff.ts",
+              "side": "new",
+              "line": 282,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "defect-h04-deleted-binary",
+          "description": "A deleted binary file reads as binary, not removed",
+          "accept": [
+            "deleted binary"
+          ],
+          "anchors": [
+            {
+              "path": "packages/cli/src/git-diff.ts",
+              "side": "new",
+              "line": 292,
+              "tolerance": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h05",
+      "defects": [
+        {
+          "id": "defect-h05-registry-port",
+          "description": "A registry port in an untagged name counts as a tag, so :latest is not matched",
+          "accept": [
+            "registry",
+            "port"
+          ],
+          "anchors": [
+            {
+              "path": "packages/engine/src/adapters/ollama-http.ts",
+              "side": "new",
+              "line": 142
+            },
+            {
+              "path": "packages/engine/src/adapters/ollama-http.ts",
+              "side": "new",
+              "line": 143
+            }
+          ]
+        },
+        {
+          "id": "defect-h05-null-entry",
+          "description": "A malformed models entry such as null passes validation and throws in tagInstalled",
+          "accept": [
+            "null entr",
+            "null element",
+            "malformed",
+            "entries",
+            "elements",
+            "not validated",
+            "unvalidated",
+            "non-object",
+            "each model",
+            "shape"
+          ],
+          "anchors": [
+            {
+              "path": "packages/engine/src/adapters/ollama-http.ts",
+              "side": "new",
+              "line": 136
+            },
+            {
+              "path": "packages/engine/src/adapters/ollama-http.ts",
+              "side": "new",
+              "line": 137
+            },
+            {
+              "path": "packages/engine/src/adapters/ollama-http.ts",
+              "side": "new",
+              "line": 143
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h06",
+      "defects": [
+        {
+          "id": "defect-h06-unranked-zero",
+          "description": "A member no ballot ranked scores 0 and sinks to last place although nobody judged it",
+          "accept": [
+            "no ballot",
+            "not ranked",
+            "unranked",
+            "never ranked",
+            "never appear",
+            "zero appearance",
+            "no appearance",
+            "appears in no",
+            "appearances is 0",
+            "appearances = 0",
+            "not appear",
+            "unjudged",
+            "sole",
+            "only one ballot",
+            "single ballot"
+          ],
+          "anchors": [
+            {
+              "path": "packages/engine/src/ranking.ts",
+              "side": "new",
+              "line": 91,
+              "tolerance": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h07",
+      "defects": [
+        {
+          "id": "defect-h07-fence-length",
+          "description": "A shorter fence closes a longer one, so headings inside a nested example are parsed as real",
+          "accept": [
+            "length",
+            "shorter",
+            "longer",
+            "nested",
+            "four",
+            "````"
+          ],
+          "anchors": [
+            {
+              "path": "packages/engine/src/dissent.ts",
+              "side": "new",
+              "line": 88
+            },
+            {
+              "path": "packages/engine/src/dissent.ts",
+              "side": "new",
+              "line": 87
+            }
+          ]
+        },
+        {
+          "id": "defect-h07-outer-fence",
+          "description": "The outer fence regex strips the first and last fence of two separate blocks",
+          "accept": [
+            "two separate",
+            "separate",
+            "multiple",
+            "two code",
+            "two fenced",
+            "first and last",
+            "unrelated",
+            "distinct",
+            "different block",
+            "greedy"
+          ],
+          "anchors": [
+            {
+              "path": "packages/engine/src/dissent.ts",
+              "side": "new",
+              "line": 78,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "defect-h07-wrapped",
+          "description": "A fenced reply with prose before it loses every section",
+          "accept": [
+            "surrounding text",
+            "prose",
+            "before the fence",
+            "preamble",
+            "leading text"
+          ],
+          "anchors": [
+            {
+              "path": "packages/engine/src/dissent.ts",
+              "side": "new",
+              "line": 78,
+              "tolerance": 1
+            }
+          ]
+        },
+        {
+          "id": "defect-h07-backtrack",
+          "description": "The heading regex backtracks for seconds on a long run of spaces",
+          "accept": [
+            "backtrack",
+            "redos",
+            "polynomial",
+            "quadratic",
+            "catastrophic"
+          ],
+          "anchors": [
+            {
+              "path": "packages/engine/src/dissent.ts",
+              "side": "new",
+              "line": 72,
+              "tolerance": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h08",
+      "defects": [
+        {
+          "id": "defect-h08-quick-critiques",
+          "description": "A quick pass has no peer critiques either, but only the fallback replaces the wording that cites them",
+          "accept": [
+            "quick"
+          ],
+          "anchors": [
+            {
+              "path": "packages/engine/src/modes.ts",
+              "side": "new",
+              "line": 109
+            },
+            {
+              "path": "packages/engine/src/modes.ts",
+              "side": "new",
+              "line": 108
+            },
+            {
+              "path": "packages/engine/src/modes.ts",
+              "side": "new",
+              "line": 107
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h09",
+      "defects": []
+    },
+    {
+      "id": "h10",
+      "defects": []
+    },
+    {
+      "id": "h11",
+      "defects": []
+    },
+    {
+      "id": "h12",
+      "defects": []
+    }
+  ]
+}

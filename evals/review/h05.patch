@@ -1,0 +1,123 @@
+diff --git a/packages/engine/src/adapters/ollama-http.ts b/packages/engine/src/adapters/ollama-http.ts
+--- a/packages/engine/src/adapters/ollama-http.ts
++++ b/packages/engine/src/adapters/ollama-http.ts
+@@ -47,37 +81,100 @@ async function readText(res: IncomingMessage): Promise<string> {
+   return s + decoder.end();
+ }
+ 
+-async function getJson(ep: OllamaEndpoint, method: "GET" | "POST", path: string, body: unknown, signal: AbortSignal, timeout: { signal: AbortSignal; ms: number }): Promise<any> {
+-  let res: IncomingMessage;
++/** `reached`: a response status line arrived, so something answered on the endpoint. */
++class OllamaHttpError extends Error {
++  constructor(msg: string, readonly reached: boolean, readonly status?: number) { super(msg); }
++}
++
++async function getJson(ep: Target, method: "GET" | "POST", path: string, body: unknown, signal: AbortSignal, timeout: { signal: AbortSignal; ms: number }, caller?: AbortSignal): Promise<any> {
++  let res: IncomingMessage | undefined;
+   let text: string;
+   try {
+     res = await open(ep, method, path, body, signal);
+     text = await readText(res);
+   } catch (e) {
+-    if (timeout.signal.aborted) throw new Error(`${path} timed out after ${timeout.ms / 1000}s`);
+-    throw new Error(`${path}: ${(e as Error).message}`);
++    if (caller?.aborted) throw new OllamaHttpError("cancelled", false);
++    if (timeout.signal.aborted) throw new OllamaHttpError(`${path} timed out after ${timeout.ms / 1000}s`, res !== undefined);
++    throw new OllamaHttpError(`${path}: ${(e as Error).message}`, res !== undefined);
+   }
+   const status = res.statusCode ?? 0;
+-  if (status >= 300 && status < 400) throw new Error(`${path} redirected (HTTP ${status}); redirects are not followed`);
+-  if (status !== 200) throw new Error(`${path} returned HTTP ${status}`);
+-  try { return JSON.parse(text); } catch { throw new Error(`${path} returned invalid JSON`); }
++  if (status >= 300 && status < 400) throw new OllamaHttpError(`${path} redirected (HTTP ${status}); redirects are not followed`, true, status);
++  if (status !== 200) throw new OllamaHttpError(`${path} returned HTTP ${status}`, true, status);
++  try { return JSON.parse(text); } catch { throw new OllamaHttpError(`${path} returned invalid JSON`, true, status); }
+ }
+ 
+-/** Throws unless the server has Ollama cloud off and every tag is a local model. Sends no prompt. */
+-export async function verifyLocalOllama(ep: OllamaEndpoint, tags: string[], signal: AbortSignal, timeoutMs = OLLAMA_VERIFY_TIMEOUT_MS): Promise<void> {
+-  // One bound for the whole check, so a stalled loopback service can't hang the run before any prompt.
+-  const timeout = { signal: AbortSignal.timeout(timeoutMs), ms: timeoutMs };
+-  const both = AbortSignal.any([signal, timeout.signal]);
+-  const status = await getJson(ep, "GET", "/api/status", undefined, both, timeout);
+-  if (status?.cloud?.disabled !== true) {
+-    throw new Error("Ollama cloud is not disabled; disable Ollama cloud in the Ollama app or server config");
++/** What one local member's readiness check found. `cli` is set on the ordinary path only. */
++export interface LocalCheck {
++  memberId: MemberId; tag: string; private: boolean; endpoint: string;
++  cli?: "ok" | "missing"; daemon: "reachable" | "unreachable"; install: "installed" | "missing" | "unknown";
++  ready: boolean; reason?: string;
++}
++
++/** The one line every surface prints for a check. */
++export const localCheckLine = (c: LocalCheck): string => `${c.memberId} ${c.tag} ${c.install}${c.reason ? `: ${c.reason}` : ""}`;
++
++/** One bound for a whole check, so a stalled service can't hang a run before any prompt. */
++export function readinessBudget(signal: AbortSignal | undefined, budgetMs: number): { both: AbortSignal; timeout: { signal: AbortSignal; ms: number } } {
++  const timeout = { signal: AbortSignal.timeout(budgetMs), ms: budgetMs };
++  return { both: signal ? AbortSignal.any([signal, timeout.signal]) : timeout.signal, timeout };
++}
++
++/** Fails loudly when a unit test would reach the default daemon (the owner's real Ollama). */
++export function guardRealEndpoint(host: string, port: number): void {
++  if (process.env.VITEST && port === 11434 && (host === "127.0.0.1" || host === "localhost")) {
++    throw new Error("test reached the real Ollama readiness check without a stub endpoint");
+   }
+-  for (const tag of tags) {
+-    const shown = await getJson(ep, "POST", "/api/show", { model: tag }, both, timeout);
+-    if (!shown || typeof shown !== "object" || "remote_host" in shown || "remote_model" in shown) {
+-      throw new Error(`model ${tag} is not a local model`);
++}
++
++const hit = (e: unknown) => ({ reached: e instanceof OllamaHttpError && e.reached, msg: (e as Error).message });
++
++/** Ordinary check of the installed models: `models` is undefined when the inventory is unknown. */
++export async function fetchInstalledTags(ep: Target, signal: AbortSignal | undefined, budgetMs: number): Promise<{ reached: boolean; models?: Array<{ name?: string; model?: string }>; reason?: string }> {
++  const { both, timeout } = readinessBudget(signal, budgetMs);
++  try {
++    const j = await getJson(ep, "GET", "/api/tags", undefined, both, timeout, signal);
++    if (!j || !Array.isArray(j.models)) return { reached: true, reason: "/api/tags returned an unexpected body" };
++    return { reached: true, models: j.models };
++  } catch (e) { const h = hit(e); return { reached: h.reached, reason: h.msg }; }
++}
++
++/** The tag is installed when a listed `name` or `model` equals it; a tag without `:` also matches `<tag>:latest`. */
++export const tagInstalled = (models: Array<{ name?: string; model?: string }>, tag: string): boolean =>
++  models.some((m) => [m.name, m.model].some((n) => n === tag || (!tag.includes(":") && n === `${tag}:latest`)));
++
++/** Private path: loopback `/api/status`, then one `/api/show` per distinct pin. Sends no prompt. */
++export async function checkPrivateModels(ep: OllamaEndpoint, members: Array<{ memberId: MemberId; tag: string }>, signal: AbortSignal | undefined, budgetMs = OLLAMA_VERIFY_TIMEOUT_MS): Promise<LocalCheck[]> {
++  guardRealEndpoint(ep.host, ep.port);
++  const { both, timeout } = readinessBudget(signal, budgetMs);
++  const endpoint = `http://${ep.host}:${ep.port}`;
++  const base = { private: true, endpoint };
++  const all = (c: Pick<LocalCheck, "daemon" | "install" | "ready" | "reason">): LocalCheck[] => members.map((m) => ({ memberId: m.memberId, tag: m.tag, ...base, ...c }));
++  try {
++    const status = await getJson(ep, "GET", "/api/status", undefined, both, timeout, signal);
++    if (status?.cloud?.disabled !== true) {
++      return all({ daemon: "reachable", install: "unknown", ready: false, reason: "Ollama cloud is not disabled; disable Ollama cloud in the Ollama app or server config" });
++    }
++  } catch (e) { const h = hit(e); return all({ daemon: h.reached ? "reachable" : "unreachable", install: "unknown", ready: false, reason: h.msg }); }
++  const shown = new Map<string, Pick<LocalCheck, "daemon" | "install" | "ready" | "reason">>();
++  for (const { tag } of members) {
++    if (shown.has(tag)) continue;
++    try {
++      const j = await getJson(ep, "POST", "/api/show", { model: tag }, both, timeout, signal);
++      const remote = !j || typeof j !== "object" || "remote_host" in j || "remote_model" in j;
++      shown.set(tag, remote ? { daemon: "reachable", install: "installed", ready: false, reason: `model ${tag} is not a local model` } : { daemon: "reachable", install: "installed", ready: true });
++    } catch (e) {
++      if (e instanceof OllamaHttpError && e.status === 404) shown.set(tag, { daemon: "reachable", install: "missing", ready: false, reason: `model ${tag} is not installed` });
++      else { const h = hit(e); shown.set(tag, { daemon: h.reached ? "reachable" : "unreachable", install: "unknown", ready: false, reason: h.msg }); }
+     }
+   }
++  return members.map((m) => ({ memberId: m.memberId, tag: m.tag, ...base, ...shown.get(m.tag)! }));
++}
++
++/** Throws unless the server has Ollama cloud off and every tag is a local model. Sends no prompt. */
++export async function verifyLocalOllama(ep: OllamaEndpoint, tags: string[], signal: AbortSignal, timeoutMs = OLLAMA_VERIFY_TIMEOUT_MS): Promise<void> {
++  const idOf = (tag: string) => Object.entries(LOCAL_ONLY_MODELS).find(([, v]) => v.model === tag)?.[0] ?? tag;
++  const bad = (await checkPrivateModels(ep, tags.map((tag) => ({ memberId: idOf(tag), tag })), signal, timeoutMs)).find((c) => !c.ready);
++  if (bad) throw new Error(localCheckLine(bad));
+ }
+ 
+ export function ollamaHttpAdapter(id: MemberId, spec: { model: string; name: string; reasoning?: boolean }, ep: OllamaEndpoint): CouncilMember {

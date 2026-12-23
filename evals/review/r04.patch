@@ -1,0 +1,16 @@
+diff --git a/src/accounts.ts b/src/accounts.ts
+--- a/src/accounts.ts
++++ b/src/accounts.ts
+@@ -12,7 +12,12 @@
+ export async function byId(id: number): Promise<Account | undefined> {
+   return db.get("SELECT * FROM accounts WHERE id = ?", [id]);
+ }
+ 
++export async function byName(name: string): Promise<Account[]> {
++  const sql = "SELECT * FROM accounts WHERE name = '" + name + "'";
++  return db.all(sql);
++}
++
+ export async function count(): Promise<number> {
+   const row = await db.get("SELECT COUNT(*) AS n FROM accounts");
+   return row.n;

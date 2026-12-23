@@ -1,0 +1,56 @@
+diff --git a/packages/engine/src/ranking.ts b/packages/engine/src/ranking.ts
+--- a/packages/engine/src/ranking.ts
++++ b/packages/engine/src/ranking.ts
+@@ -51,39 +51,50 @@ export function parseRanking(
+     seen.add(l);
+   }
+   if (seen.size !== labels.length) {
+     throw new MemberError(reviewer, "invalid", "ranking missing labels", raw);
+   }
+   const order = ranking.map((l: string) => labelToMember[l]);
+   const critiques: Record<MemberId, string> = {};
+   const rawCritiques = obj?.critiques ?? {};
+   for (const [label, member] of Object.entries(labelToMember)) {
+     critiques[member] = typeof rawCritiques[label] === "string" ? rawCritiques[label] : "";
+   }
+   return { reviewer, order, critiques };
+ }
+ 
+-/** Borda count: in a ballot of N members, rank i (0-based) earns N-1-i points. */
++/** Borda count normalized by appearances: a candidate's score is its mean
++ *  points across only the ballots that ranked it. In a ballot of n members,
++ *  rank i (0-based) earns n-1-i points. Normalizing keeps candidates that
++ *  appear in more ballots (e.g. when a reviewer's own ranking fails) from
++ *  being mechanically favored. */
+ export function aggregate(ballots: Ballot[], members: MemberId[]): LeaderboardEntry[] {
+   const points: Record<MemberId, number> = {};
+   const firsts: Record<MemberId, number> = {};
++  const appearances: Record<MemberId, number> = {};
+   for (const m of members) {
+     points[m] = 0;
+     firsts[m] = 0;
++    appearances[m] = 0;
+   }
+   for (const b of ballots) {
+     const n = b.order.length;
+     b.order.forEach((m, i) => {
+       if (!(m in points)) return;
+       points[m] += n - 1 - i;
++      appearances[m] += 1;
+       if (i === 0) firsts[m] += 1;
+     });
+   }
+   return members
+-    .map((m) => ({ memberId: m, points: points[m], firstPlaceVotes: firsts[m] }))
++    .map((m) => ({
++      memberId: m,
++      points: appearances[m] > 0 ? points[m] / appearances[m] : 0,
++      firstPlaceVotes: firsts[m],
++    }))
+     .sort(
+       (a, b) =>
+         b.points - a.points ||
+         b.firstPlaceVotes - a.firstPlaceVotes ||
+         a.memberId.localeCompare(b.memberId),
+     );
+ }

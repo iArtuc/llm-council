@@ -1,0 +1,14 @@
+Thinking...
+*   Input: "Reply with only a JSON object {"results":[{"id":1,"status":"resolved"}]} and nothing else."
+    *   Constraint: Output must be *only* the specific JSON object. No preamble, no postscript, no markdown formatting outside the JSON.
+
+    *   Object: `{"results":[{"id":1,"status":"resolved"}]}`
+
+    *   The user wants a direct response containing the JSON string.
+
+    *   Does it match the requested JSON? Yes.
+    *   Is there extra text? No.
+...done thinking.
+
+{"results":[{"id":1,"status":"resolved"}]}
+

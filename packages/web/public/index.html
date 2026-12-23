@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LLM Council</title>
+    <style>
+      :root {
+        --bg: #0a0a1a; --panel: #12122a; --panel2: #161a2e; --border: #232743;
+        --border2: #2a2f4c; --text: #e0e0e0; --muted: #8b8ba3; --accent2: #4a9eff;
+        --code-bg: #07070f; --success: #4ade80; --error: #ff6b6b; --warning: #f5a623;
+        --info: #4a9eff;
+      }
+      * { box-sizing: border-box; }
+      body { font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+
+      /* Sticky compact header — full-bleed bar, content aligned to the main column */
+      header.bar {
+        position: sticky; top: 0; z-index: 10; background: rgba(10,10,26,0.92);
+        backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+        padding: 14px 22px;
+      }
+      .bar-inner {
+        max-width: 1040px; margin: 0 auto; width: 100%;
+        display: flex; flex-direction: column; gap: 11px;
+      }
+      header.bar .title { font-weight: 700; font-size: 18px; letter-spacing: -0.01em; color: var(--text); flex-shrink: 0; }
+      header.bar .title span { color: var(--muted); font-weight: 400; font-size: 14px; }
+      .bar-top { display: flex; align-items: center; gap: 16px; }
+      .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      textarea, select, button, input[type="number"] {
+        background: var(--panel2); color: inherit; border: 1px solid var(--border2);
+        border-radius: 9px; padding: 8px 12px; font: inherit; transition: border-color 0.15s ease;
+      }
+      textarea:focus, select:focus, input:focus { outline: none; border-color: var(--accent2); }
+      textarea { width: 100%; resize: vertical; }
+      #artifact { min-height: 56px; }
+      #q { min-height: 44px; }
+      button { cursor: pointer; }
+      button.primary { background: var(--accent2); border-color: var(--accent2); color: #06121f; font-weight: 600; }
+      button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+      button:disabled { opacity: 0.45; cursor: default; }
+      #cancel:not(:disabled) { color: var(--error); border-color: var(--error); font-weight: 600; }
+      #cancel:not(:disabled):hover { background: rgba(255,107,107,0.12); }
+
+      /* Member pills */
+      label.cb {
+        display: inline-flex; align-items: center; gap: 7px; color: var(--muted);
+        background: var(--panel2); border: 1px solid var(--border2);
+        padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 14px;
+        transition: border-color 0.15s ease, color 0.15s ease;
+      }
+      label.cb:has(input:checked) { color: var(--text); border-color: var(--accent2); }
+      label.timeout { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+      label.timeout input { width: 72px; }
+
+      /* Collapse the form once a run is live — keep only the title + actions visible */
+      .bar.running .controls:not(.always),
+      .bar.running textarea,
+      .bar.running .title span { display: none; }
+      .actions { margin-left: auto; }
+
+      main { padding: 24px 22px 64px; max-width: 1040px; margin: 0 auto; }
+
+      /* Question echo — what you asked, pinned while the council deliberates */
+      #prompt-echo { margin-bottom: 14px; }
+      #prompt-echo:empty { display: none; }
+      #prompt-echo .pe-card {
+        background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent2);
+        border-radius: 10px; padding: 12px 16px;
+      }
+      #prompt-echo .pe-label {
+        font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+        color: var(--muted); margin-bottom: 4px;
+      }
+      #prompt-echo .pe-q { color: var(--text); white-space: pre-wrap; word-break: break-word; }
+      #prompt-echo .pe-meta { color: var(--muted); font-size: 12px; }
+      #prompt-echo .pe-artifact { color: var(--muted); font-size: 12px; margin-top: 6px; font-style: italic; }
+
+      /* Stage label — lives in the header top row during a run */
+      #stage { color: var(--info); font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+      #stage:empty { display: none; }
+
+      /* Leaderboard */
+      #leaderboard { margin: 12px 0; color: var(--info); font-size: 14px; white-space: pre-line; }
+      #leaderboard:empty { display: none; }
+      #run-status { margin: 8px 0; color: var(--muted); font-size: 13px; }
+      #run-error { margin: 8px 0; color: var(--error); font-size: 13px; }
+      #run-status:empty, #run-error:empty { display: none; }
+
+      /* Cards */
+      .card {
+        background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+        padding: 16px 18px; margin-top: 16px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.4), 0 10px 30px rgba(0,0,0,0.18);
+        animation: fadein 0.25s ease; transition: border-color 0.2s ease;
+      }
+      .card.err { border-color: var(--error); }
+      .card-head {
+        display: flex; justify-content: space-between; align-items: center;
+        font-size: 13px; color: var(--muted); margin-bottom: 12px; gap: 12px;
+      }
+      .card-head .who { font-weight: 700; font-size: 14px; color: var(--text); }
+      .card-body { white-space: pre-wrap; word-break: break-word; }
+      .card-body.streaming { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #c7c7d6; }
+      .thinking { color: var(--muted); font-style: italic; opacity: 0.85; }
+      .card details.debug { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 9px; }
+      .card details.debug summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+      .card details.debug pre.dbg {
+        margin: 6px 0 0; white-space: pre-wrap; word-break: break-word;
+        font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: #c9d1d9; background: var(--code-bg); border: 1px solid var(--border);
+        border-radius: 8px; padding: 9px; max-height: 240px; overflow: auto;
+      }
+
+      /* Status badges — pill chips with a translucent semantic background */
+      .status {
+        font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+        padding: 3px 11px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+      .status.queued { color: var(--muted); background: rgba(139,139,163,0.13); }
+      .status.running { color: var(--warning); background: rgba(245,166,35,0.15); }
+      .status.done { color: var(--success); background: rgba(74,222,128,0.15); }
+      .status.failed { color: var(--error); background: rgba(255,107,107,0.15); }
+      .status.cancelled, .status.abandoned { color: var(--muted); background: rgba(139,139,163,0.10); font-style: italic; }
+
+      /* Spinner */
+      .spinner {
+        width: 10px; height: 10px; border: 2px solid var(--warning); border-top-color: transparent;
+        border-radius: 50%; display: inline-block; animation: spin 0.7s linear infinite;
+      }
+
+      /* Verdict card */
+      .verdict-card {
+        background: linear-gradient(160deg, #10241a, #0d1a24); border: 1px solid var(--success);
+        border-radius: 14px; padding: 20px 22px; margin-top: 24px;
+        box-shadow: 0 0 0 1px rgba(74,222,128,0.08), 0 12px 36px rgba(0,0,0,0.25);
+        animation: fadein 0.25s ease;
+      }
+      .verdict-card .card-head .who { color: var(--success); font-size: 15px; }
+      .verdict-card h3.sec { margin: 18px 0 6px; font-size: 14px; }
+      .verdict-card h3.sec.contention { color: var(--warning); }
+      .verdict-card h3.sec.dissent { color: var(--error); }
+
+      /* Debate */
+      .debate-round { margin-top: 24px; }
+      .debate-round > .round-label {
+        color: var(--muted); font-size: 12px; text-transform: uppercase;
+        letter-spacing: .05em; margin-bottom: 4px; font-weight: 600;
+      }
+
+      /* Markdown elements (shared by answer + verdict bodies) */
+      .md-p { margin: 0 0 8px; }
+      .md-p:last-child { margin-bottom: 0; }
+      .md-h { margin: 12px 0 6px; font-size: 1.05em; font-weight: 700; }
+      .md-list { margin: 0 0 8px; padding-left: 22px; }
+      .md-list li { margin: 2px 0; }
+      .md-quote { margin: 8px 0; padding-left: 12px; border-left: 3px solid var(--info); color: var(--muted); }
+      code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(120,140,200,0.14); padding: 2px 5px; border-radius: 5px; font-size: 0.92em; }
+      pre.md-code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+        background: var(--code-bg); border: 1px solid var(--border); border-radius: 9px;
+        padding: 11px 13px; margin: 8px 0; overflow-x: auto; white-space: pre;
+      }
+
+      /* Usage */
+      #usage:empty { display: none; }
+      #usage { margin-top: 20px; font-size: 13px; color: var(--muted); }
+      #usage summary { cursor: pointer; font-weight: 600; }
+      #usage .usage-stages { margin: 8px 0; }
+      #usage table { border-collapse: collapse; width: 100%; max-width: 640px; }
+      #usage th, #usage td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--border); }
+      #usage td { color: var(--text); font-variant-numeric: tabular-nums; }
+
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    </style>
+  </head>
+  <body>
+    <header class="bar" id="bar">
+      <div class="bar-inner">
+      <div class="bar-top">
+        <div class="title">LLM Council <span>— pick the models, convene the council</span></div>
+        <div id="stage"></div>
+        <div class="controls always actions">
+          <button class="primary" id="go">Convene</button>
+          <button id="cancel" disabled>Cancel</button>
+        </div>
+      </div>
+      <div class="controls">
+        <select id="mode">
+          <option value="ask" selected>Mode: ask</option>
+          <option value="critique">Mode: critique</option>
+          <option value="review">Mode: review</option>
+          <option value="decide">Mode: decide</option>
+        </select>
+        <select id="effort">
+          <option value="low">Effort: low</option>
+          <option value="medium" selected>Effort: medium</option>
+          <option value="high">Effort: high</option>
+          <option value="xhigh">Effort: xhigh</option>
+          <option value="max">Effort: max</option>
+        </select>
+        <input type="file" id="fileInput" style="display:none" />
+        <button id="loadFile">📎 Load file</button>
+      </div>
+      <div class="controls" id="members" aria-label="Members"></div>
+      <textarea id="artifact" rows="2" placeholder="Paste the plan / doc / code to review (optional for ask/decide)…"></textarea>
+      <textarea id="q" rows="2" placeholder="Question / steering (optional)…"></textarea>
+      <div class="controls">
+        <select id="rounds">
+          <option value="0">Single pass</option>
+          <option value="auto" selected>Auto debate</option>
+          <option value="1">1 round</option>
+          <option value="2">2 rounds</option>
+        </select>
+        <select id="chairman">
+          <option value="claude" selected>Chair: Claude</option>
+          <option value="codex">Chair: Codex</option>
+          <option value="gemini">Chair: Gemini</option>
+          <option value="voted">Chair: Voted</option>
+        </select>
+        <label class="timeout" title="Per-member timeout. Raise it for large, repo-aware questions.">Timeout (s) <input id="timeout" type="number" min="10" max="600" step="10" value="300" /></label>
+      </div>
+      </div>
+    </header>
+    <main>
+      <div id="prompt-echo"></div>
+      <div id="run-status" role="status" aria-live="polite"></div>
+      <div id="skipped-members" aria-label="Skipped members" hidden></div>
+      <div id="run-error" role="alert"></div>
+      <div id="leaderboard"></div>
+      <div class="panels" id="panels"></div>
+      <div id="debate"></div>
+      <div id="verdict"></div>
+      <div id="usage"></div>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

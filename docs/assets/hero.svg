@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<title id="t">LLM Council: one question, several AIs, one answer</title>
+<desc id="d">A real run. Claude answers Postgres, Codex and Gemini answer SQLite. They rank each other blind. The verdict is to start with SQLite with tested backups, and it keeps the dissent that managed Postgres avoids a later migration.</desc>
+<rect width="1000" height="540" rx="18" fill="#0a0a1a"/>
+<text x="500" y="62" font-size="32" fill="#f0f0f5" font-weight="700" text-anchor="middle">One question. Several AIs. One answer.</text>
+<rect x="230" y="92" width="540" height="56" rx="28" fill="#161a2e" stroke="#4a9eff" stroke-width="1.5"/>
+<text x="500" y="127" font-size="19" fill="#f0f0f5" font-weight="500" text-anchor="middle">“SQLite or Postgres for a small web app?”</text>
+<path d="M500 148 C500 178 187 160 187 190" fill="none" stroke="#2a2f4c" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="40" y="190" width="294" height="134" rx="14" fill="#12122a" stroke="#2a2f4c" stroke-width="1.5"/>
+<text x="62" y="222" font-size="15" fill="#a3a3ba" font-weight="600" text-anchor="start">Claude</text>
+<text x="62" y="254" font-size="24" fill="#f0f0f5" font-weight="700" text-anchor="start">Postgres</text>
+<text x="62" y="284" font-size="15" fill="#a3a3ba" font-weight="400" text-anchor="start">Backups and shared staging</text>
+<text x="62" y="305" font-size="15" fill="#a3a3ba" font-weight="400" text-anchor="start">come built in.</text>
+<path d="M187 324 C187 356 187 353 395 353" fill="none" stroke="#2a2f4c" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M500 148 C500 178 500 160 500 190" fill="none" stroke="#2a2f4c" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="353" y="190" width="294" height="134" rx="14" fill="#12122a" stroke="#2a2f4c" stroke-width="1.5"/>
+<text x="375" y="222" font-size="15" fill="#a3a3ba" font-weight="600" text-anchor="start">Codex</text>
+<text x="375" y="254" font-size="24" fill="#f0f0f5" font-weight="700" text-anchor="start">SQLite</text>
+<text x="375" y="284" font-size="15" fill="#a3a3ba" font-weight="400" text-anchor="start">Simple to deploy and</text>
+<text x="375" y="305" font-size="15" fill="#a3a3ba" font-weight="400" text-anchor="start">quick to develop with.</text>
+<path d="M500 324 V339" fill="none" stroke="#2a2f4c" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M500 148 C500 178 813 160 813 190" fill="none" stroke="#2a2f4c" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="666" y="190" width="294" height="134" rx="14" fill="#12122a" stroke="#2a2f4c" stroke-width="1.5"/>
+<text x="688" y="222" font-size="15" fill="#a3a3ba" font-weight="600" text-anchor="start">Gemini</text>
+<text x="688" y="254" font-size="24" fill="#f0f0f5" font-weight="700" text-anchor="start">SQLite</text>
+<text x="688" y="284" font-size="15" fill="#a3a3ba" font-weight="400" text-anchor="start">Lets three people ship, not</text>
+<text x="688" y="305" font-size="15" fill="#a3a3ba" font-weight="400" text-anchor="start">manage infrastructure.</text>
+<path d="M813 324 C813 356 813 353 605 353" fill="none" stroke="#2a2f4c" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M500 367 V384" fill="none" stroke="#2a2f4c" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="395" y="339" width="210" height="28" rx="14" fill="#161a2e" stroke="#2a2f4c" stroke-width="1.5"/>
+<text x="500" y="358" font-size="15" fill="#a3a3ba" font-weight="500" text-anchor="middle">they rank each other blind</text>
+<rect x="150" y="384" width="700" height="124" rx="16" fill="#0f2418" stroke="#4ade80" stroke-width="2"/>
+<text x="178" y="417" font-size="15" fill="#4ade80" font-weight="700" text-anchor="start">Verdict</text>
+<text x="178" y="450" font-size="24" fill="#f0f0f5" font-weight="700" text-anchor="start">Start with SQLite, with tested backups.</text>
+<text x="178" y="484" font-size="16" fill="#a3a3ba" font-weight="400" text-anchor="start">Dissent kept: managed Postgres avoids a later migration.</text>
+</svg>

@@ -1,0 +1,54 @@
+diff --git a/packages/cli/src/git-diff.ts b/packages/cli/src/git-diff.ts
+--- a/packages/cli/src/git-diff.ts
++++ b/packages/cli/src/git-diff.ts
+@@ -246,10 +248,50 @@ export function formatPreview(c: DiffCapture, cap: number): string {
+ export function formatOversize(c: DiffCapture, cap: number): string {
+   const size = c.overflow ? "over 8 MiB" : `${c.chars} chars`;
+   const unit = c.overflow ? "changed lines" : "chars";
+   const top = [...c.files].sort((a, b) => b.patchChars - a.patchChars).slice(0, 10);
+   return [
+     `diff is ${size}; limit is ${cap}`,
+     ...top.map((f) => `${f.path} ${f.patchChars} ${unit}`),
+     "scope it with --path <file>",
+   ].join("\n");
+ }
++
++export interface RecheckCapture {
++  headSha: string | null;
++  patch: string;
++  /** One state per selected (destination) path. */
++  states: Record<string, PathState>;
++}
++
++/** Current evidence for a recheck: one read-only diff from the parent's pinned base to the worktree
++ *  (committed, staged and unstaged changes alike), limited to the literal selected paths (plus rename sources). */
++export function captureRecheck(sel: { baseSha: string; paths: string[]; renames: string[] }, cwd: string, workspace: string): RecheckCapture {
++  const root = toplevel(cwd, true);
++  if (realpathSync(root) !== workspace) throw new GitDiffError(`recheck would read ${root}, not the checked workspace ${workspace}`);
++  const gone = () => new GitDiffError(`saved base commit ${sel.baseSha.slice(0, 7)} is not available in this repository`);
++  if (!/^[0-9a-f]{40,64}$/.test(sel.baseSha)) throw gone();
++  if (git(["cat-file", "-e", `${sel.baseSha}^{commit}`], root, true).status !== 0) throw gone();
++  const head = git(["rev-parse", "--verify", "--quiet", "HEAD^{commit}"], root, true);
++  const headSha = head.status === 0 ? head.stdout.trim() : null;
++  const res = git(
++    ["-c", "core.quotePath=false", "diff", "--no-color", "--no-ext-diff", "--no-textconv", "-M", "--src-prefix=a/", "--dst-prefix=b/", sel.baseSha, ...specs([...sel.paths, ...sel.renames])],
++    root, true,
++  );
++  if (res.overflow) throw new GitDiffError("the current patch is too large to recheck");
++  if (res.status !== 0) throw new GitDiffError(`git diff failed: ${firstLine(res.stderr)}`);
++  const untracked = new Set(git(["ls-files", "--others", "--exclude-standard", "-z", ...specs(sel.paths)], root, true).stdout.split("\0").filter(Boolean));
++  const chunks = res.stdout.split(/^(?=diff --git )/m).filter((c) => c.startsWith("diff --git "));
++  const states: Record<string, PathState> = {};
++  for (const p of sel.paths) {
++    const mine = chunks.filter((c) => c.slice(0, c.indexOf("\n")).endsWith(` b/${p}`));
++    const exists = (() => { try { lstatSync(join(root, p)); return true; } catch { return false; } })();
++    states[p] =
++      untracked.has(p) ? "untracked"
++      : !mine.length ? (exists ? "reverted" : "removed")
++      : mine.some((c) => /(^| )(120000|160000)$/m.test(c.split(/^@@/m)[0])) ? "non-regular"
++      : mine.some((c) => /^Binary files |^GIT binary patch/m.test(c)) ? "binary"
++      : mine.every((c) => /^\+\+\+ \/dev\/null$/m.test(c) || /^deleted file mode /m.test(c)) ? "removed"
++      : parseUnifiedDiff(mine.join("")).some((f) => f.hunks.length) ? "ok" : "empty";
++  }
++  return { headSha, patch: res.stdout, states };
++}

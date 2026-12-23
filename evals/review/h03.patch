@@ -1,0 +1,24 @@
+diff --git a/packages/cli/src/profile-args.ts b/packages/cli/src/profile-args.ts
+--- a/packages/cli/src/profile-args.ts
++++ b/packages/cli/src/profile-args.ts
+@@ -28,19 +28,19 @@ export function argsToProfile(args: Args, name: string, savedAt: string): Profil
+   if (args.quick) profile.quick = true;
+   if (args.deadline !== undefined) profile.deadline = args.deadline;
+   return profile;
+ }
+ 
+ const POSITIONAL_MODES = ["follow", "ask", "critique", "review", "decide"];
+ 
+ /** Re-parse the run's raw args with the profile's flags inserted after a leading command or
+  *  mode token, so the user's own flags come later and win. The profile's mode is dropped when
+  *  the user set one, and on `follow` (the parent's mode is inherited). */
+ export function withProfile(rawArgs: string[], args: Args, profile: Profile): Args {
+   const at = rawArgs[0] !== undefined && POSITIONAL_MODES.includes(rawArgs[0]) ? 1 : 0;
+   const dropMode = args.mode !== undefined || args.command === "follow";
+   // A profile's quick would silently skip the rounds / voted chairman the user typed.
+-  const dropQuick = args.rounds !== undefined || args.chairman?.mode === "voted";
++  const dropQuick = rawArgs.includes("--rounds") || rawArgs.some((t, i) => t === "--chairman" && rawArgs[i + 1] === "voted");
+   const p = { ...profile, ...(dropMode ? { mode: undefined } : {}), ...(dropQuick ? { quick: undefined, deadline: undefined } : {}) };
+   const fromProfile = profileToArgv(p);
+   return parseArgs([...rawArgs.slice(0, at), ...fromProfile, ...rawArgs.slice(at)]);
+ }

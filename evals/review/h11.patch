@@ -1,0 +1,42 @@
+diff --git a/packages/web/src/app.ts b/packages/web/src/app.ts
+--- a/packages/web/src/app.ts
++++ b/packages/web/src/app.ts
+@@ -21,31 +21,38 @@ export interface AppOptions {
+   buildRoster?: typeof buildRoster;
+   runCouncil?: typeof runCouncil;
+   saveRun?: typeof saveRun;
+   orphanMs?: number;
+   retentionMs?: number;
+   heartbeatMs?: number;
+   /** An SSE response that has needed drain this long is closed. */
+   stallMs?: number;
+ }
+ 
++const LOOPBACK_NAMES = new Set(["localhost", "127.0.0.1", "[::1]"]);
++
+ export function buildApp(opts: AppOptions = {}) {
+   const doctorFn = opts.doctor ?? doctor;
+   const readinessFn = opts.readiness ?? checkLocalReadiness;
+   const buildRosterFn = opts.buildRoster ?? buildRoster;
+   const runCouncilFn = opts.runCouncil ?? runCouncil;
+   const saveRunFn = opts.saveRun ?? saveRun;
+   const anyPolicyFn = opts.anyPolicy ?? anyPolicy;
+   const registry = createRunRegistry({ orphanMs: opts.orphanMs, retentionMs: opts.retentionMs });
+   const __dirname = dirname(fileURLToPath(import.meta.url));
+   const PUBLIC = join(__dirname, "..", "public");
+   const app = Fastify({ bodyLimit: WEB_BODY_LIMIT });
++  // DNS rebinding: a page whose own name resolves to 127.0.0.1 could start and read runs. Only loopback names are served.
++  app.addHook("onRequest", async (req, reply) => {
++    const name = (req.headers.host ?? "").toLowerCase().replace(/:\d+$/, "");
++    if (!LOOPBACK_NAMES.has(name)) return reply.code(403).send({ error: "this server only answers on localhost" });
++  });
+ 
+   app.get("/", async (_req, reply) => {
+     reply.type("text/html").send(await readFile(join(PUBLIC, "index.html")));
+   });
+   app.get("/app.js", async (_req, reply) => {
+     reply.type("text/javascript").send(await readFile(join(PUBLIC, "app.js")));
+   });
+   app.get("/markdown.js", async (_req, reply) => {
+     reply.type("text/javascript").send(await readFile(join(PUBLIC, "markdown.js")));
+   });

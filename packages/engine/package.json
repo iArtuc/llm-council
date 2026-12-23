@@ -1,0 +1,9 @@
+{
+  "name": "@council/engine",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": { ".": { "import": "./src/index.ts" } },
+  "scripts": { "build": "tsc -p tsconfig.json" }
+}

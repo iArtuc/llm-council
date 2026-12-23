@@ -1,0 +1,33 @@
+[
+  {
+    "id": "prime-221",
+    "question": "Is 221 a prime number? Answer yes or no and show the check.",
+    "reference": "No. 221 = 13 × 17."
+  },
+  {
+    "id": "bat-ball",
+    "question": "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?",
+    "reference": "$0.05 (5 cents). The bat is $1.05."
+  },
+  {
+    "id": "js-sort",
+    "question": "In JavaScript, what does [10, 9, 1, 2].sort() return, and why?",
+    "reference": "[1, 10, 2, 9]: the default sort converts elements to strings and compares UTF-16 code units."
+  },
+  {
+    "id": "tcp-vs-udp-voip",
+    "question": "For a real-time voice chat app, should the audio stream use TCP or UDP? One paragraph.",
+    "rubric": "Picks UDP (or a UDP-based protocol like RTP/WebRTC/QUIC datagrams) and explains that retransmission and head-of-line blocking add latency that is worse than occasional packet loss for live audio."
+  },
+  {
+    "id": "postgres-vs-sqlite",
+    "mode": "decide",
+    "question": "A solo developer is building a single-server personal web app with low write volume. SQLite or Postgres?",
+    "rubric": "Makes a clear recommendation, weighs operational simplicity vs concurrency/features, and names what would change the decision (multiple app servers, heavy concurrent writes, need for extensions)."
+  },
+  {
+    "id": "monty-hall",
+    "question": "In the Monty Hall problem, should you switch doors? Give the probability of winning if you switch.",
+    "reference": "Yes, switch: 2/3 chance of winning when switching vs 1/3 when staying."
+  }
+]

@@ -1,0 +1,19 @@
+diff --git a/src/config.ts b/src/config.ts
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -3,7 +3,15 @@
+ import { readFile } from "node:fs/promises";
+ 
+ const defaults: Config = { retries: 3, verbose: false };
+ 
++export async function loadConfig(path: string): Promise<Config> {
++  try {
++    return { ...defaults, ...JSON.parse(await readFile(path, "utf8")) };
++  } catch (e) {
++  }
++  return defaults;
++}
++
+ export function describe(config: Config): string {
+   return `retries=${config.retries}`;
+ }

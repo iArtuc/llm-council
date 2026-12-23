@@ -1,0 +1,17 @@
+diff --git a/src/names.ts b/src/names.ts
+--- a/src/names.ts
++++ b/src/names.ts
+@@ -5,8 +5,10 @@
+ export function initials(first: string, last: string): string {
+-  const a = first.length > 0 ? first[0].toUpperCase() : "";
+-  const b = last.length > 0 ? last[0].toUpperCase() : "";
+-  return a + b;
++  return head(first) + head(last);
++}
++
++function head(word: string): string {
++  return word.length > 0 ? word[0].toUpperCase() : "";
+ }
+ 
+ export function fullName(first: string, last: string): string {
+   return first + " " + last;

@@ -1,0 +1,62 @@
+diff --git a/packages/engine/src/dissent.ts b/packages/engine/src/dissent.ts
+--- a/packages/engine/src/dissent.ts
++++ b/packages/engine/src/dissent.ts
+@@ -56,8 +56,58 @@ export function parseVerdictSections(raw: string): VerdictSections {
+     const body = text.slice(headers[i].end, bodyEnd).trim();
+     if (body && !found[headers[i].key]) found[headers[i].key] = body;
+   }
+   const out: VerdictSections = { verdict: found.verdict ?? preamble };
+   if (found.contention) out.contention = found.contention;
+   if (found.dissent) out.dissent = found.dissent;
+   return out;
+ }
++
++const DECIDE_HEADS: Array<[RegExp, "verdict" | "decidingConstraint" | "evidenceThatWouldChangeIt" | "contention" | "dissent"]> = [
++  [/^verdict$/, "verdict"],
++  [/^deciding\s+constraint$/, "decidingConstraint"],
++  [/^evidence\s+that\s+would\s+change\s+it$/, "evidenceThatWouldChangeIt"],
++  [/^(points?\s+of\s+)?contention$/, "contention"],
++  [/^dissent$/, "dissent"],
++];
++const DECIDE_HEAD_LINE = /^\s{0,3}#{2,3}\s*([^#:]*?)\s*:?\s*$/;
++const DISPOSITION_RE = /^[*_]*(recommend|hold)[*_]*\s*:[*_]*\s*(.*[^\s*_].*)$/i;
++
++/** decide mode: split the chairman's reply into the five sections. Never throws. */
++export function parseDecideSections(raw: string): VerdictSections {
++  let text = raw.trim();
++  const fence = text.match(/^```[a-z]*\n([\s\S]*?)\n```$/i);
++  if (fence) text = fence[1].trim();
++
++  const lines = text.split("\n");
++  const heads: Array<{ key: (typeof DECIDE_HEADS)[number][1]; at: number }> = [];
++  let open: { marker: string; at: number } | null = null;
++  const inCode = new Array<boolean>(lines.length).fill(false);
++  lines.forEach((line, i) => {
++    const f = line.match(/^\s{0,3}(`{3,}|~{3,})/);
++    if (f && !open) open = { marker: f[1][0], at: i };
++    else if (open && f && f[1][0] === open.marker && line.trim() === f[1]) {
++      for (let j = open.at; j <= i; j++) inCode[j] = true;
++      open = null;
++    }
++  });
++  lines.forEach((line, i) => {
++    const m = !inCode[i] && line.match(DECIDE_HEAD_LINE);
++    const key = m && DECIDE_HEADS.find(([re]) => re.test(m[1].toLowerCase()))?.[1];
++    if (key) heads.push({ key, at: i });
++  });
++
++  const found: Partial<Record<(typeof DECIDE_HEADS)[number][1], string>> = {};
++  heads.forEach((h, n) => {
++    const body = lines.slice(h.at + 1, n + 1 < heads.length ? heads[n + 1].at : lines.length).join("\n").trim();
++    if (body && !found[h.key]) found[h.key] = body;
++  });
++  const preamble = heads.length ? lines.slice(0, heads[0].at).join("\n").trim() : text;
++  const verdict = found.verdict || preamble || "Verdict text missing.";
++  const out: VerdictSections = { verdict };
++  const d = verdict.split("\n").find((l) => l.trim())?.trim().replace(/^[-*>]\s+/, "").match(DISPOSITION_RE);
++  if (d) out.disposition = d[1].toLowerCase() as "recommend" | "hold";
++  for (const k of ["decidingConstraint", "evidenceThatWouldChangeIt", "contention", "dissent"] as const) {
++    if (found[k]) out[k] = found[k];
++  }
++  return out;
++}

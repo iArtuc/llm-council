@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 256" width="1000" height="256" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<title id="t">Known bugs found: council 5 of 13, Claude alone 1 of 13</title>
+<desc id="d">On 12 real code changes in one test run at low effort, a council of Claude, Codex and Gemini found 5 of 13 known bugs, taking a median 79 seconds per change. Claude alone found 1 of 13, taking 21 seconds.</desc>
+<rect width="1000" height="256" rx="18" fill="#0a0a1a"/>
+<text x="36" y="48" font-size="22" fill="#f0f0f5" font-weight="700" text-anchor="start">Known bugs found in 12 real code changes</text>
+<text x="36" y="76" font-size="16" fill="#a3a3ba" font-weight="400" text-anchor="start">One square per bug, 13 in total. One test run, low effort.</text>
+<text x="36" y="138" font-size="17" fill="#f0f0f5" font-weight="600" text-anchor="start">Council of three</text>
+<text x="36" y="160" font-size="15" fill="#a3a3ba" font-weight="400" text-anchor="start">79 s per change</text>
+<rect x="220" y="122" width="36" height="36" rx="6" fill="#4a9eff"/>
+<rect x="266" y="122" width="36" height="36" rx="6" fill="#4a9eff"/>
+<rect x="312" y="122" width="36" height="36" rx="6" fill="#4a9eff"/>
+<rect x="358" y="122" width="36" height="36" rx="6" fill="#4a9eff"/>
+<rect x="404" y="122" width="36" height="36" rx="6" fill="#4a9eff"/>
+<rect x="450" y="122" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="496" y="122" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="542" y="122" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="588" y="122" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="634" y="122" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="680" y="122" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="726" y="122" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="772" y="122" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<text x="964" y="148" font-size="19" fill="#f0f0f5" font-weight="700" text-anchor="end">5 of 13</text>
+<text x="36" y="206" font-size="17" fill="#f0f0f5" font-weight="600" text-anchor="start">Claude alone</text>
+<text x="36" y="228" font-size="15" fill="#a3a3ba" font-weight="400" text-anchor="start">21 s per change</text>
+<rect x="220" y="190" width="36" height="36" rx="6" fill="#4a9eff"/>
+<rect x="266" y="190" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="312" y="190" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="358" y="190" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="404" y="190" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="450" y="190" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="496" y="190" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="542" y="190" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="588" y="190" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="634" y="190" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="680" y="190" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="726" y="190" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<rect x="772" y="190" width="36" height="36" rx="6" fill="none" stroke="#4a5078" stroke-width="1.5"/>
+<text x="964" y="216" font-size="19" fill="#f0f0f5" font-weight="700" text-anchor="end">1 of 13</text>
+</svg>

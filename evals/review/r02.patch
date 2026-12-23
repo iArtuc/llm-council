@@ -1,0 +1,16 @@
+diff --git a/src/users.ts b/src/users.ts
+--- a/src/users.ts
++++ b/src/users.ts
+@@ -8,7 +8,12 @@
+ export function findUser(users: User[], id: string): User | undefined {
+   return users.find((u) => u.id === id);
+ }
+ 
++export function userLabel(users: User[], id: string): string {
++  const user = findUser(users, id);
++  return user.name.trim();
++}
++
+ export function activeUsers(users: User[]): User[] {
+   return users.filter((u) => u.active);
+ }

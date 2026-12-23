@@ -1,0 +1,66 @@
+diff --git a/packages/cli/src/recheck-op.ts b/packages/cli/src/recheck-op.ts
+--- a/packages/cli/src/recheck-op.ts
++++ b/packages/cli/src/recheck-op.ts
+@@ -68,29 +68,29 @@ export async function prepareRecheck(i: PrepareInput): Promise<Prepared | OpErro
+   } else {
+     const chair = parent.transcript.chairmanId ?? parent.transcript.soloReview?.memberId; // a solo parent has no chair: prefer its reviewer
+     const ok = (m: string | null | undefined): m is string => !!m && ALL_MEMBERS.includes(m) && (!localOnly || LOCAL_ONLY_MEMBERS.includes(m));
+     const pick = ok(chair) ? chair : localOnly ? "local-qwen" : parent.members.find(ok);
+     if (!pick) return no("FAILED", "none of the parent's members are available; pass --members <id>");
+     member = pick;
+   }
+   let endpoint: OllamaEndpoint | undefined;
+   if (localOnly) {
+     try { endpoint = parseOllamaHost(process.env.OLLAMA_HOST); }
+     catch (e) { return no("POLICY_REFUSED", `Workspace policy could not verify local Ollama (${(e as Error).message})`); }
+   }
+   const parentLine = runOutcome(parent.transcript) === "solo_review" && parent.transcript.soloReview
+     ? `parent: one-reviewer review by ${parent.transcript.soloReview.memberId}` : null;
+-  const where = endpoint ? `local Ollama at ${endpoint.host}:${endpoint.port}` : member.startsWith("local-") ? "local Ollama CLI" : "subscription CLI";
++  const where = endpoint ? `local Ollama at ${endpoint.host}:${endpoint.port}` : member.startsWith("local-") ? "local Ollama" : "subscription CLI";
+ 
+   // Current evidence from the parent's pinned base.
+   const targets = findingTargets(parent, ids);
+   let cap;
+   try {
+     cap = await captureRecheckAsync(
+       { baseSha: src.baseSha, paths: [...new Set(targets.map((t) => t.path))], renames: [...new Set(targets.flatMap((t) => (t.oldPath ? [t.oldPath] : [])))], ...(src.untrackedAdded ? { untrackedAdded: src.untrackedAdded } : {}) },
+       i.cwd, i.workspace, i.signal,
+     );
+   } catch (e) {
+     if (e instanceof GitDiffError) return no("CAPTURE_REFUSED", e.message);
+     throw e;
+   }
+   const files = cap.files;
+@@ -129,29 +129,30 @@ export async function executeRecheck(
+   let raw: string;
+   try {
+     raw = await runMember(
+       member, recheckPrompt(p.evidence), { hardCeilingMs: Math.max(1, o.deadlineAt - Date.now()) }, undefined, signal,
+       { jsonSchema: recheckSchema(p.evidence.pending.map((x) => x.id)), onUsage: (u) => { reported = { ...reported, ...u }; } },
+     );
+   } catch (e) {
+     return e instanceof MemberError
+       ? failed(`recheck failed: ${e.kind}`, `recheck failed: ${e.kind}: ${e.message}`)
+       : failed(`recheck failed: ${(e as Error).message}`);
+   }
+   if (signal.aborted) return { aborted: true };
+   const usage: UsageEntry[] = [{ stage: "chairman", memberId: p.member, ok: true, elapsedMs: Date.now() - t0, ...reported }];
+   const checked = validateRecheckReply(raw, p.evidence.pending);
+-  if ("error" in checked) return failed(`recheck failed: ${checked.error}`);
++  // The reply goes to the CLI only (it is provider output): enough to see why it did not parse.
++  if ("error" in checked) return failed(`recheck failed: ${checked.error}`, `recheck failed: ${checked.error}\nreply began:\n${raw.slice(0, 2000)}`);
+   return { rows: [...p.evidence.settled, ...checked.rows].sort((a, b) => a.id - b.id), replyErrors: checked.replyErrors, usage, calls: 1 };
+ }
+ 
+ /** The one text row both surfaces print for a result. */
+ export const recheckRowLine = (r: RecheckRow): string =>
+   `#${r.id} ${r.status} ${r.path} — ${r.title}: ${r.reason}${r.cite ? ` (cites ${r.cite.path}:${r.cite.line})` : ""}`;
+ 
+ /** The saved `kind: "recheck"` child. */
+ export function recheckChildRecord(p: Prepared, x: Executed, workspace: string) {
+   const payload: RecheckPayload = { baseSha: p.baseSha, headSha: p.headSha, ids: p.ids, evidence: p.evidence.text, rows: x.rows, citationScope: "matched_region_v1", calls: x.calls };
+   return {
+     ...buildRunRecord(
+       { runId: makeRunId(), question: `recheck ${p.ids.map((n) => `#${n}`).join(",")} of ${p.parent.runId}`, answers: {}, states: {}, leaderboard: [], debateRounds: [], chairmanId: null, verdict: null, errors: [], usage: x.usage },
+       { timestamp: new Date().toISOString(), mode: p.parent.mode, effort: "low", members: [p.member], workspace, parentRunId: p.parent.runId },

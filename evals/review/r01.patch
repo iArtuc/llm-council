@@ -1,0 +1,18 @@
+diff --git a/src/pager.ts b/src/pager.ts
+--- a/src/pager.ts
++++ b/src/pager.ts
+@@ -10,6 +10,14 @@
+   total: number;
+ }
+ 
++export function lastItems<T>(items: T[], count: number): T[] {
++  const out: T[] = [];
++  for (let i = Math.max(0, items.length - count); i <= items.length; i++) {
++    out.push(items[i]);
++  }
++  return out;
++}
++
+ export function pageOf<T>(items: T[], size: number, n: number): Page<T> {
+   const start = n * size;
+   return { items: items.slice(start, start + size), total: items.length };

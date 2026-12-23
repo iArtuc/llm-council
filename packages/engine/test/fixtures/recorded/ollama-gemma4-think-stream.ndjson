@@ -1,0 +1,59 @@
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:11.889301Z","response":"","thinking":"The","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:11.90536Z","response":"","thinking":" user","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:11.921587Z","response":"","thinking":" wants","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:11.937739Z","response":"","thinking":" a","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:11.954096Z","response":"","thinking":" specific","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:11.970326Z","response":"","thinking":" JSON","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:11.986705Z","response":"","thinking":" response","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.003227Z","response":"","thinking":":","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.019551Z","response":"","thinking":" `","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.037432Z","response":"","thinking":"{\"","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.05453Z","response":"","thinking":"ok","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.070601Z","response":"","thinking":"\":","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.086861Z","response":"","thinking":"true","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.102961Z","response":"","thinking":"}`","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.119511Z","response":"","thinking":".","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.152156Z","response":"","thinking":"\nThere","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.168404Z","response":"","thinking":" are","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.184971Z","response":"","thinking":" no","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.201748Z","response":"","thinking":" other","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.217822Z","response":"","thinking":" instructions","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.234047Z","response":"","thinking":" or","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.251062Z","response":"","thinking":" context","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.267281Z","response":"","thinking":" provided","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.283444Z","response":"","thinking":".","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.315793Z","response":"","thinking":"\nI","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.33196Z","response":"","thinking":" must","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.348243Z","response":"","thinking":" comply","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.364251Z","response":"","thinking":" strictly","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.38053Z","response":"","thinking":" with","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.396642Z","response":"","thinking":" the","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.412702Z","response":"","thinking":" constraint","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.429052Z","response":"","thinking":" \"","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.445184Z","response":"","thinking":"Reply","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.461268Z","response":"","thinking":" with","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.479192Z","response":"","thinking":" only","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.496758Z","response":"","thinking":" {\"","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.512842Z","response":"","thinking":"ok","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.529093Z","response":"","thinking":"\":","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.545967Z","response":"","thinking":"true","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.562978Z","response":"","thinking":"}\".","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.595243Z","response":"","thinking":"\n\nPlan","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.611373Z","response":"","thinking":":","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.644006Z","response":"","thinking":"\n1","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.660254Z","response":"","thinking":".","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.676318Z","response":"","thinking":" Output","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.692601Z","response":"","thinking":" exactly","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.708861Z","response":"","thinking":" `","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.724921Z","response":"","thinking":"{\"","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.741201Z","response":"","thinking":"ok","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.757025Z","response":"","thinking":"\":","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.773754Z","response":"","thinking":"true","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.790426Z","response":"","thinking":"}`","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.80672Z","response":"","thinking":".","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.838886Z","response":"{\"","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.85494Z","response":"ok","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.871517Z","response":"\":","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.887899Z","response":"true","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.904044Z","response":"}","done":false}
+{"model":"gemma4:26b","created_at":"2026-12-22T08:25:12.920412Z","response":"","done":true,"done_reason":"stop","context":[2,105,9731,107,98,107,106,107,105,2364,107,40654,607,1186,3714,680,1083,3397,236783,106,107,105,4368,107,100,45518,107,818,2430,8150,496,3530,10434,3072,236787,2165,14937,680,1083,3397,9528,236761,107,3810,659,951,1032,11808,653,4403,3847,236761,107,236777,1921,24383,20976,607,506,21183,623,40654,607,1186,3714,680,1083,3397,56235,108,21817,236787,107,236770,236761,16887,7121,2165,14937,680,1083,3397,9528,236761,101,14937,680,1083,3397,236783],"total_duration":12111136917,"load_duration":10850490917,"prompt_eval_count":24,"prompt_eval_cached_count":0,"prompt_eval_duration":177167000,"eval_count":67,"eval_duration":1081977000}

@@ -1,0 +1,39 @@
+diff --git a/packages/cli/src/run.ts b/packages/cli/src/run.ts
+--- a/packages/cli/src/run.ts
++++ b/packages/cli/src/run.ts
+@@ -543,32 +543,35 @@ async function runCommandInner(args: Args, deps: RunDeps, parentMode?: CouncilMo
+   const effort: Effort = args.effort ?? (args.quick ? "low" : MODE_DEFAULT_EFFORT[mode]);
+   if (args.quick && args.rounds !== DEFAULTS.rounds) err("quick: --rounds ignored");
+   // Installed before the doctor preflight so a signal there kills the version probes too.
+   const controller = arm();
+ 
+   const aborted = (): number => {
+     cleanup();
+     if (deadlineHit) { err(`deadline reached after ${deadlineSec}s`); return 1; }
+     return Number(process.exitCode ?? 1);
+   };
+   const pf = plan ?? await preflight(args.members, localEndpoint, effort, controller.signal, deps);
+   if ("aborted" in pf) return aborted();
+   if ("error" in pf) { cleanup(); return fail(pf.error); }
+   const { usable, skippedMembers, roster } = pf;
+   for (const s of skippedMembers) err(skippedLine(s));
+   if (usable.length < 1) { cleanup(); err("Council failed: no working member CLIs"); return 1; }
++  if (!args.quick && typeof args.rounds === "number" && args.rounds > 0 && usable.length > 1 && usable.length < RANK_MIN_MEMBERS) {
++    err(`--rounds ${args.rounds} has no effect with ${usable.length} members: ranking and debate need at least ${RANK_MIN_MEMBERS}`);
++  }
+ 
+   const runId = makeRunId();
+   // One dispatchable reviewer on a captured git diff: one grounded review call, no council stages.
+   const solo = (mode === "review" || mode === "critique") && artifactSource?.kind === "git-diff" && usable.length === 1;
+   // Quick runs stop collecting answers early so the chair keeps a reserve of the deadline.
+   const answerCutoffMs = args.quick && !solo
+     ? Math.max(0, (deadlineSec! - (plan?.chairReserveSec ?? args.chairReserve ?? defaultChairReserveSec(deadlineSec!))) * 1000 - (Date.now() - startedAt))
+     : undefined;
+   // A deadline that fired after the plan was ready dispatches nothing and saves nothing.
+   if (plan && controller.signal.aborted) return prepAborted();
+   const events = runCouncil({
+     question: args.question ?? "", mode, artifact, members: roster,
+     ...(artifactSource?.kind === "git-diff" ? { artifactKind: "git-diff" as const } : {}),
+     rounds: plan?.rounds ?? args.rounds, chairman: args.chairman, timeoutMs: DEFAULTS.timeoutMs, runId,
+     signal: controller.signal,
+     ...(args.quick ? { quick: true } : {}),
